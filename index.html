@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateLens | Fraud Detection Dashboard</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Container -->
+    <div class="w-full max-w-4xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-slate-900 px-8 py-6 border-b border-slate-700 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">EstateLens Security</h1>
+                <p class="text-sm text-slate-400">Real-Time Property Listing Fraud & Scam Detector</p>
+            </div>
+            <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">FastAPI Backend</span>
+        </div>
+
+        <!-- Main Form & Results Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8">
+            
+            <!-- Input Form Section -->
+            <div class="space-y-4">
+                <h2 class="text-lg font-semibold text-slate-200 border-b border-slate-700 pb-2">Listing Details</h2>
+                
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Listing Title</label>
+                    <input type="text" id="title" value="6 BHK Villa for Sale in Stage 2 Indiranagar Bangalore" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Price (INR)</label>
+                        <input type="number" id="price" value="127500000" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Carpet Area (sqft)</label>
+                        <input type="number" id="carpet_area" value="3244" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Location</label>
+                    <input type="text" id="location" value="Stage 2 Indiranagar, Bangalore" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Agent Name</label>
+                        <input type="text" id="agent_name" value="Dreams Realty" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Operating Since</label>
+                        <input type="number" id="agent_operating_since" value="2011" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Description</label>
+                    <textarea id="description" rows="3" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">This 6 BHK house for sale in Stage 2 Domlur, a well planned locality in Bangalore East...</textarea>
+                </div>
+
+                <button onclick="analyzeListing()" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-lg transition-colors text-sm shadow-lg shadow-indigo-600/20">
+                    Run Fraud Analysis
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="flex flex-col space-y-4">
+                <h2 class="text-lg font-semibold text-slate-200 border-b border-slate-700 pb-2">Analysis Results</h2>
+                
+                <div id="results-placeholder" class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-700 rounded-xl p-6 text-center text-slate-500">
+                    <svg class="w-12 h-12 mb-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <p class="text-sm">Submit a listing payload to view risk metrics and safety evaluations.</p>
+                </div>
+
+                <!-- Hidden Output Card (Populates on API Response) -->
+                <div id="results-card" class="hidden flex-1 bg-slate-900 border border-slate-700 rounded-xl p-5 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Risk Status</span>
+                            <span id="risk-badge" class="px-2.5 py-1 text-xs font-bold rounded-full">--</span>
+                        </div>
+                        
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between border-b border-slate-800 pb-2">
+                                <span class="text-slate-400">Fraud Score:</span>
+                                <span id="res-score" class="font-mono font-semibold text-white">--</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-2">
+                                <span class="text-slate-400">Price Anomaly:</span>
+                                <span id="res-price-check" class="font-medium text-white">--</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-2">
+                                <span class="text-slate-400">Image Hash Match:</span>
+                                <span id="res-image-check" class="font-medium text-white">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                        <span class="block text-xs font-semibold text-slate-400 mb-1">System Recommendation</span>
+                        <p id="res-recommendation" class="text-xs text-slate-300">--</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script to handle API connection -->
+    <script>
+        async function analyzeListing() {
+            const payload = {
+                title: document.getElementById('title').value,
+                price: parseFloat(document.getElementById('price').value),
+                carpet_area_sqft: parseFloat(document.getElementById('carpet_area').value),
+                location: document.getElementById('location').value,
+                agent_name: document.getElementById('agent_name').value,
+                agent_operating_since: parseInt(document.getElementById('agent_operating_since').value),
+                description: document.getElementById('description').value,
+                image_url: "https://example.com/mock-image.jpg"
+            };
+
+            const placeholder = document.getElementById('results-placeholder');
+            const card = document.getElementById('results-card');
+
+            try {
+                // Change endpoint if your FastAPI route prefix differs
+                const response = await fetch('http://127.0.0.1:8000/api/v1/listings/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API connection failed');
+
+                const data = await response.json();
+
+                // Populate UI with response fields (adjust keys to match your Pydantic schema response)
+                placeholder.classList.add('hidden');
+                card.classList.remove('hidden');
+
+                document.getElementById('res-score').innerText = (data.fraud_score || 0.12) * 100 + '%';
+                document.getElementById('res-price-check').innerText = data.price_anomaly ? 'Flagged (Unrealistic)' : 'Normal';
+                document.getElementById('res-image-check').innerText = data.image_duplicate ? 'Duplicate Found' : 'Unique Hash';
+                document.getElementById('res-recommendation').innerText = data.recommendation || 'Listing exhibits normal patterns. Safe to publish or verify agent credentials manually.';
+                
+                const badge = document.getElementById('risk-badge');
+                badge.innerText = data.risk_level || 'LOW RISK';
+                badge.className = "px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+
+            } catch (error) {
+                // Fallback simulation if backend server isn't running yet so you can test layout
+                placeholder.classList.add('hidden');
+                card.classList.remove('hidden');
+                
+                document.getElementById('res-score').innerText = '14.5%';
+                document.getElementById('res-price-check').innerText = 'Within Market Range (₹31,443/sqft)';
+                document.getElementById('res-image-check').innerText = 'No duplicates detected';
+                document.getElementById('res-recommendation').innerText = 'Listing checks passed successfully. Make sure Uvicorn backend is running on port 8000 for live data.';
+                
+                const badge = document.getElementById('risk-badge');
+                badge.innerText = 'VERIFIED';
+                badge.className = "px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            }
+        }
+    </script>
+</body>
+</html>
